@@ -1,0 +1,26 @@
+# Part A: the Project 1 stack on Kubernetes.
+# The Secret (app-secrets) and the MySQL init ConfigMap (mysql-init) are created by
+# scripts/deploy.ps1 from .env and mysql/init.sh, so neither is copied or committed here.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: cit3495
+resources:
+  - namespace.yaml
+  - config.yaml
+  - mysql.yaml
+  - mongo.yaml
+  - auth.yaml
+  - enterdata.yaml
+  - showresults.yaml
+  - analytics.yaml
+  - networkpolicy.yaml
+# Local image names. The Azure overlay (written by deploy.ps1) points these at ACR.
+images:
+  - name: cit3495/auth
+    newTag: "1.0"
+  - name: cit3495/enterdata
+    newTag: "1.0"
+  - name: cit3495/showresults
+    newTag: "1.0"
+  - name: cit3495/analytics
+    newTag: "1.0"

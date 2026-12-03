@@ -1,0 +1,11 @@
+# Non-secret settings shared by the apps. Secrets live in app-secrets.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+data:
+  MYSQL_HOST: mysql
+  MYSQL_DB: analytics_db
+  AUTH_URL: http://auth:5000
+  ADMIN_USER: admin
+  ANALYTICS_INTERVAL_SECONDS: "30"

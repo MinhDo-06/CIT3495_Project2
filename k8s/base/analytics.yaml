@@ -1,0 +1,44 @@
+# Periodic batch job: no Service, no port. Exactly one replica, or every copy would
+# recompute and upsert the same stats.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: analytics
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: analytics}
+  template:
+    metadata:
+      labels: {app: analytics, tier: app}
+    spec:
+      containers:
+        - name: analytics
+          image: cit3495/analytics
+          env:
+            - name: MYSQL_HOST
+              valueFrom: {configMapKeyRef: {name: app-config, key: MYSQL_HOST}}
+            - name: MYSQL_DB
+              valueFrom: {configMapKeyRef: {name: app-config, key: MYSQL_DB}}
+            - name: MYSQL_USER
+              value: analytics
+            - name: MYSQL_PASSWORD
+              valueFrom: {secretKeyRef: {name: app-secrets, key: ANALYTICS_DB_PASSWORD}}
+            - name: MONGO_URI
+              valueFrom: {secretKeyRef: {name: app-secrets, key: MONGO_URI}}
+            - name: ANALYTICS_INTERVAL_SECONDS
+              valueFrom: {configMapKeyRef: {name: app-config, key: ANALYTICS_INTERVAL_SECONDS}}
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+          # The job touches /tmp/heartbeat every loop, even while a database is down.
+          readinessProbe:
+            exec:
+              command: ["python", "-c", "import os,time,sys; sys.exit(0 if time.time()-os.stat('/tmp/heartbeat').st_mtime<60 else 1)"]
+            periodSeconds: 15
+          livenessProbe:
+            exec:
+              command: ["python", "-c", "import os,time,sys; sys.exit(0 if time.time()-os.stat('/tmp/heartbeat').st_mtime<60 else 1)"]
+            initialDelaySeconds: 30
+            periodSeconds: 30

@@ -1,0 +1,43 @@
+# Same isolation as compose's internal "backend" network: only the services that need a
+# database can reach it. Needs a policy engine (AKS: --network-policy azure).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: mysql-clients
+spec:
+  podSelector:
+    matchLabels: {app: mysql}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: {matchExpressions: [{key: app, operator: In, values: [auth, enterdata, analytics]}]}
+      ports:
+        - port: 3306
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: mongo-clients
+spec:
+  podSelector:
+    matchLabels: {app: mongo}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: {matchExpressions: [{key: app, operator: In, values: [analytics, showresults]}]}
+      ports:
+        - port: 27017
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: auth-clients
+spec:
+  podSelector:
+    matchLabels: {app: auth}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: {matchExpressions: [{key: app, operator: In, values: [enterdata, showresults]}]}
+      ports:
+        - port: 5000

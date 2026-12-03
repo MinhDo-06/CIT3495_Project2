@@ -1,0 +1,43 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: showresults
+spec:
+  type: LoadBalancer
+  selector: {app: showresults}
+  ports:
+    - port: 80
+      targetPort: 3002
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: showresults
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: showresults}
+  template:
+    metadata:
+      labels: {app: showresults, tier: web}
+    spec:
+      containers:
+        - name: showresults
+          image: cit3495/showresults
+          ports:
+            - containerPort: 3002
+          env:
+            - name: MONGO_URI
+              valueFrom: {secretKeyRef: {name: app-secrets, key: MONGO_URI}}
+            - name: AUTH_URL
+              valueFrom: {configMapKeyRef: {name: app-config, key: AUTH_URL}}
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+          readinessProbe:
+            httpGet: {path: /health, port: 3002}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /health, port: 3002}
+            initialDelaySeconds: 15
+            periodSeconds: 15
