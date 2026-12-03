@@ -1,4 +1,4 @@
-# Part A: the Project 1 stack on Kubernetes.
+# Parts A+B: the Project 1 stack on Kubernetes, plus HPA on auth and enterdata.
 # The Secret (app-secrets) and the MySQL init ConfigMap (mysql-init) are created by
 # scripts/deploy.ps1 from .env and mysql/init.sh, so neither is copied or committed here.
 apiVersion: kustomize.config.k8s.io/v1beta1
